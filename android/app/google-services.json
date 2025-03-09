@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "757838410140",
+    "project_id": "payasa-challenge-cefc7",
+    "storage_bucket": "payasa-challenge-cefc7.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:757838410140:android:327ce7c687d1ac02ec1859",
+        "android_client_info": {
+          "package_name": "com.chittan.payasa_challenge"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBxkl6E8YJ3mFE-T8BIy_OjT-IvKFW6-Cg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
