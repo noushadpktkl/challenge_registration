@@ -27,7 +27,7 @@ class _RegisterChallengePageState extends State<RegisterChallengePage> {
 
   void _calculateTotalCost(String amount) {
     setState(() {
-      final liters = int.tryParse(_kgController.text) ?? 1;
+      final liters = double.tryParse(_kgController.text) ?? 1;
       _totalCost = liters * double.parse(amount);
     });
   }
@@ -44,16 +44,19 @@ class _RegisterChallengePageState extends State<RegisterChallengePage> {
       });
 
       try {
-        String id = DateTime.now().millisecondsSinceEpoch.toString();
         final challengeProvider = Provider.of<MainProvider>(context, listen: false);
+        int serial = await  challengeProvider.getSerialNumber();
+        String id = DateTime.now().millisecondsSinceEpoch.toString();
+
         final challenge = Challenge(
           id: id,
           name: _nameController.text.toUpperCase(),
           number: _numberController.text,
-          kg: int.parse(_kgController.text),
+          kg: double.parse(_kgController.text),
           totalCost: _totalCost,
           addedDateTime: DateTime.now(), status: 'Paid',
-          place: _placeController.text, type: _typeController.text, counter: widget.counter,
+          place: _placeController.text, type: _typeController.text,
+          counter: widget.counter, serial: serial,
         );
         await challengeProvider.registerChallenge(challenge);
 
@@ -181,13 +184,13 @@ class _RegisterChallengePageState extends State<RegisterChallengePage> {
                         fillColor: Colors.white,
                       ),
                       keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(2),
-                      ],
+                      // inputFormatters: [
+                      //   FilteringTextInputFormatter.digitsOnly,
+                      //   LengthLimitingTextInputFormatter(2),
+                      // ],
                       onChanged: (value) => _calculateTotalCost(challengeProvider.challengeAmount),
                       validator: (value) {
-                        if (value!.isEmpty || int.parse(value) <= 0) {
+                        if (value!.isEmpty || double.parse(value) <= 0) {
                           return 'Please enter a valid number of kg';
                         }
                         return null;

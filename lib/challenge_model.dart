@@ -43,8 +43,9 @@ class Challenge {
   final String number;
   final String place;
   final String type;
-  final int kg;
+  final double kg;
   final int counter;
+  final int serial;
   final double totalCost;
   final DateTime addedDateTime;
 
@@ -57,6 +58,7 @@ class Challenge {
     required this.type,
     required this.kg,
     required this.counter,
+    required this.serial,
     required this.totalCost,
     required this.addedDateTime,
   });
@@ -68,13 +70,30 @@ class Challenge {
       number: map['number'],
       place: map['place'],
       type: map['type'],
-      kg: map['kg'],
+      kg: (map['kg'] as num).toDouble(), // Ensures int is converted to double
       counter: map['counter'],
-      totalCost: map['totalCost'],
+      serial: map['serial'],
+      totalCost: (map['totalCost'] as num).toDouble(), // Ensure totalCost is also a double
       addedDateTime: (map['addedDateTime'] as Timestamp).toDate(),
       status: map['status'],
     );
   }
+
+  // factory Challenge.fromMap(Map<String, dynamic> map) {
+  //   return Challenge(
+  //     id: map['id'],
+  //     name: map['name'],
+  //     number: map['number'],
+  //     place: map['place'],
+  //     type: map['type'],
+  //     kg: map['kg'],
+  //     counter: map['counter'],
+  //     serial: map['serial'],
+  //     totalCost: map['totalCost'],
+  //     addedDateTime: (map['addedDateTime'] as Timestamp).toDate(),
+  //     status: map['status'],
+  //   );
+  // }
 
   Map<String, dynamic> toMap() {
     return {
@@ -86,6 +105,7 @@ class Challenge {
       'type': type,
       'kg': kg,
       'counter': counter,
+      'serial': serial,
       'totalCost': totalCost,
       'addedDateTime': Timestamp.fromDate(addedDateTime),
     };
@@ -98,8 +118,9 @@ class Challenge {
     String? number,
     String? place,
     String? type,
-    int? kg,
+    double? kg,
     int? counter,
+    int? serial,
     double? totalCost,
     DateTime? addedDateTime,
   }) {
@@ -111,6 +132,7 @@ class Challenge {
       type: type ?? this.type,
       kg: kg ?? this.kg,
       counter: counter ?? this.counter,
+      serial: serial ?? this.serial,
       totalCost: totalCost ?? this.totalCost,
       addedDateTime: addedDateTime ?? this.addedDateTime, status: status ?? this.status,
     );

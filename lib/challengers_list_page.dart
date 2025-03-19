@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart'; // Add this import for date formatting
 import 'package:payasa_challenge/functions.dart';
 import 'package:payasa_challenge/main_provider.dart';
+import 'package:payasa_challenge/pdf_generator.dart';
 import 'package:payasa_challenge/receipt_page.dart';
 import 'package:provider/provider.dart';
 import 'challenge_model.dart';
@@ -27,44 +28,55 @@ class ChallengersListPage extends StatelessWidget {
       canPop: false,
       child: Scaffold(
         appBar: AppBar(
-          backgroundColor: Colors.yellow[700],
-          centerTitle: true,
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-               Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  content,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                    color: Colors.black87,
-                  ),
+      backgroundColor: Colors.yellow[700],
+        centerTitle: true,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                content,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                  color: Colors.black87,
                 ),
               ),
-              Align(
-                alignment: Alignment.center,
-                child: Text(
-                  '₹${totalAmount.toStringAsFixed(2)}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                    color: Colors.black87,
-                  ),
+            ),
+            Align(
+              alignment: Alignment.center,
+              child: Text(
+                '₹${totalAmount.toStringAsFixed(2)}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                  color: Colors.black87,
                 ),
               ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: InkWell(
+            ),
+            Row(
+              children: [
+                // Add PDF download button
+                IconButton(
+                  icon: const Icon(Icons.download, color: Colors.black),
+                  onPressed: () => downloadReceiptsPDF(
+                      context,
+                      challengeProvider.challengers,
+                      content
+                  ),
+                ),
+                // Original refresh button
+                InkWell(
                   onTap: () => challengeProvider.fetchChallengers(),
                   child: const Icon(Icons.refresh, color: Colors.black),
                 ),
-              ),
-            ],
-          ),
-          automaticallyImplyLeading: false,
+              ],
+            ),
+          ],
         ),
+        automaticallyImplyLeading: false,
+      ),
         body: Stack(
           children: [
             Container(
@@ -97,7 +109,7 @@ class ChallengersListPage extends StatelessWidget {
                     child: Consumer<MainProvider>(
                       builder: (context4,val,child) {
                         double cost = val.getFilterTotalEachTypeCost('Chicken');
-                        String count = (cost/double.parse(val.challengeAmount)).toStringAsFixed(0);
+                        String count = (cost/double.parse(val.challengeAmount)).toString();
                         return Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -156,7 +168,7 @@ class ChallengersListPage extends StatelessWidget {
                     child: Consumer<MainProvider>(
                       builder: (context4,val,child) {
                         double cost = val.getFilterTotalEachTypeCost('Beef');
-                        String count = (cost/double.parse(val.challengeAmount)).toStringAsFixed(0);
+                        String count = (cost/double.parse(val.challengeAmount)).toString();
                         return Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -344,6 +356,7 @@ class ChallengersListPage extends StatelessWidget {
               },
             ),
             const SizedBox(),
+            if(content != "TOTAL SUMMARY")
             FloatingActionButton.extended(
               backgroundColor: Colors.yellow[700],
               icon: const Icon(Icons.add, color: Colors.black),

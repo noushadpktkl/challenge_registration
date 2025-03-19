@@ -27,7 +27,8 @@ class MainProvider extends ChangeNotifier {
   }
 
   Future<void> fetchChallengers() async {
-    final querySnapshot = await db.collection('fest_members').where("status",isEqualTo: "Paid").get();
+    final querySnapshot = await db.collection('fest_members')
+        .where("status",isEqualTo: "Paid").get();
     _challengers = querySnapshot.docs
         .map((doc) => Challenge.fromMap(doc.data()))
         .toList();
@@ -82,6 +83,14 @@ class MainProvider extends ChangeNotifier {
         .fold(0.0, (sum, challenger) => sum + challenger.totalCost);
   }
 
+
+  Future<int> getSerialNumber() async {
+   var serialDoc = await  db.collection('AMOUNTS').doc("CHALLENGE_AMOUNT").get();
+   await  db.collection('AMOUNTS').doc("CHALLENGE_AMOUNT")
+       .set({"SERIAL_NUMBER":FieldValue.increment(1)},SetOptions(merge: true));
+   Map<dynamic,dynamic> sMap = serialDoc.data() as Map;
+   return sMap["SERIAL_NUMBER"];
+  }
   Future<void> registerChallenge(Challenge challenge) async {
     await db.collection('fest_members').doc(challenge.id).set(challenge.toMap());
     final newChallenge = challenge.copyWith(id: challenge.id);

@@ -28,7 +28,7 @@ class ReceiptPage extends StatelessWidget {
       final file = await File('${tempDir.path}/receipt.png').create();
       await file.writeAsBytes(pngBytes);
 
-      await Share.shareXFiles([XFile(file.path)], text: 'Here is your Payasa Challenge receipt');
+      await Share.shareXFiles([XFile(file.path)], text: 'Here is your cheenibazar perunnachor receipt');
     } catch (e) {
       print("Error capturing or sharing image: $e");
     }
@@ -37,7 +37,7 @@ class ReceiptPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final formattedDate = DateFormat('dd/MM/yy').format(challenge.addedDateTime);
-
+    var width = MediaQuery.of(context).size.width;
     return PopScope(
       canPop: false,  // Set to false to handle back navigation manually
       onPopInvoked: (didPop) {
@@ -84,85 +84,91 @@ class ReceiptPage extends StatelessWidget {
                   key: _receiptKey,
                   child: Padding(
                     padding: const EdgeInsets.only(top: 50.0, left: 16, right: 16, bottom: 20),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(15),
-                        border: Border.all(color: Colors.teal, width: 2),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.5),
-                            spreadRadius: 5,
-                            blurRadius: 7,
-                            offset: Offset(0, 3),
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.teal, width: 2),
+                            borderRadius: BorderRadius.circular(5),
+                            color: const Color(0xFFFFD800), // Bright yellow background
                           ),
-                        ],
-                      ),
-                      width: double.infinity,
-                      height: 450,
-                      child: Stack(
-                        children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(15),
-                              gradient: LinearGradient(
-                                colors: [Colors.yellow[200]!, Colors.yellow[100]!],
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                              ),
-                            ),
-                          ),
-                          Positioned.fill(
-                            child: Opacity(
-                              opacity: 0.1,
-                              child: Image.asset(
-                                "assets/challenge_logo.jpeg",
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                const SizedBox(height: 5,),
-                                Text(
-                                  'SELECTED 7S CHEENIBAZAR BIRIYANI FEST',
-                                  style: TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.teal[700],
+
+                          child: Column(
+                            children: [
+                                          SizedBox(
+                                            width: double.infinity,
+                                            height: 60,
+                                            child: Image.asset(
+                                              "assets/header.jpg",
+                                              fit: BoxFit.cover,
+                                            ),
+                                          ),
+
+                              const SizedBox(height: 20),
+
+                              buildFormField('പേര്‌', challenge.name,width),
+                              buildFormField('ഫോൺ', challenge.number,width),
+                              buildFormField('കിലോ', '${challenge.kg} kg',width),
+                              buildFormField('സ്ഥലം', challenge.place,width),
+                              buildFormField('ബിരിയാണി', challenge.type,width),
+                              // buildFormField('Total cost', '₹${challenge.totalCost}',width),
+
+                              // Bottom row with Total cost and serial
+                              Row(
+                                children: [
+                                  const SizedBox(width: 15),
+                                  Text(
+                                    'Total cost          :    ₹${challenge.totalCost}',
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.black,
+                                    ),
                                   ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                Text(
-                                  'VAZHAKKAD 2025 MARCH',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    color: Colors.teal[600],
+                                  const Spacer(),
+                                  Text(
+                                    'Serial  :  ${challenge.serial}',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.black,
+                                    ),
                                   ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: 20),
-                                _buildReceiptDetail('Name:', challenge.name),
-                                _buildReceiptDetail('Phone:', challenge.number),
-                                _buildReceiptDetail('Kg:', '${challenge.kg} kg'),
-                                _buildReceiptDetail('Place:', challenge.place),
-                                _buildReceiptDetail('Biriyani:', challenge.type),
-                                _buildReceiptDetail(
-                                  'Total Cost:',
-                                  '₹${challenge.totalCost}',
-                                  isImportant: true,
-                                ),
-                                _buildReceiptDetail('Registered on:', formattedDate),
-                                _buildReceiptDetail('Counter:', "${challenge.counter}"),
-                              ],
-                            ),
+                                  const SizedBox(width: 15),
+                                ],
+                              ),
+
+
+                              // Bottom row with registration and counter
+                               Row(
+                                children: [
+                                  const SizedBox(width: 15),
+                                  Text(
+                                    'Registered on   :    $formattedDate',
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                   const Spacer(),
+                                   Text(
+                                     'Counter  :  ${challenge.counter}',
+                                     style: const TextStyle(
+                                       fontSize: 16,
+                                       fontWeight: FontWeight.bold,
+                                       color: Colors.black,
+                                     ),
+                                   ),
+                                  const SizedBox(width: 15),
+                                ],
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+
+                      ],
                     ),
                   ),
                 ),
@@ -171,19 +177,64 @@ class ReceiptPage extends StatelessWidget {
                     await _shareReceiptAsImage();
                     Navigator.of(context).popUntil((route) => route.isFirst);
                   },
-                  icon: Icon(Icons.share),
-                  label: Text('Share Receipt & Go Back'),
+                  icon: const Icon(Icons.share),
+                  label: const Text('Share Receipt & Go Back'),
                   style: ElevatedButton.styleFrom(
                     foregroundColor: Colors.white,
                     backgroundColor: Colors.teal,
-                    padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                    textStyle: TextStyle(fontSize: 18),
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    textStyle: const TextStyle(fontSize: 18),
                   ),
                 ),
               ],
             ),
           ],
         ),
+      ),
+    );
+  }
+  Widget buildFormField(String label, String value, double width) {
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 15),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: 85,
+            child: Text(
+              label,
+              style:  const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: Colors.black,
+              ),
+            ),
+          ),
+          const Text(
+            '    :',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: Colors.black,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Container(
+              height: value.isEmpty ? 1 : null,
+              color: value.isEmpty ? Colors.black54 : Colors.transparent,
+              child: Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

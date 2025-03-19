@@ -124,13 +124,13 @@ class CounterSelectionPage extends StatelessWidget {
 
   Widget _buildCounterCard(BuildContext context, int counterNumber, Color color, MainProvider mainPro) {
     double chickenTotal = mainPro.getEachTypeCostByCounter(counterNumber, "Chicken");
-    String chickenCount = (chickenTotal / double.parse(mainPro.challengeAmount)).toStringAsFixed(0);
+    String chickenCount = (chickenTotal / double.parse(mainPro.challengeAmount)).toString();
 
     double beefTotal = mainPro.getEachTypeCostByCounter(counterNumber, "Beef");
-    String beefCount = (beefTotal / double.parse(mainPro.challengeAmount)).toStringAsFixed(0);
+    String beefCount = (beefTotal / double.parse(mainPro.challengeAmount)).toString();
 
     double totalCost = chickenTotal + beefTotal;
-    String totalCount = (totalCost / double.parse(mainPro.challengeAmount)).toStringAsFixed(0);
+    String totalCount = (totalCost / double.parse(mainPro.challengeAmount)).toString();
 
     return _buildCard(
       context,
@@ -150,13 +150,13 @@ class CounterSelectionPage extends StatelessWidget {
 
   Widget _buildTotalCard(BuildContext context, MainProvider mainPro) {
     double chickenTotal = mainPro.getTotalEachTypeCost("Chicken");
-    String chickenCount = (chickenTotal / double.parse(mainPro.challengeAmount)).toStringAsFixed(0);
+    String chickenCount = (chickenTotal / double.parse(mainPro.challengeAmount)).toString();
 
     double beefTotal = mainPro.getTotalEachTypeCost("Beef");
-    String beefCount = (beefTotal / double.parse(mainPro.challengeAmount)).toStringAsFixed(0);
+    String beefCount = (beefTotal / double.parse(mainPro.challengeAmount)).toString();
 
     double totalCost = chickenTotal + beefTotal;
-    String totalCount = (totalCost / double.parse(mainPro.challengeAmount)).toStringAsFixed(0);
+    String totalCount = (totalCost / double.parse(mainPro.challengeAmount)).toString();
 
     return _buildCard(
       context,
@@ -325,7 +325,7 @@ class CounterSelectionPage extends StatelessWidget {
                 children: [
                   const SizedBox(width: 28), // Alignment with icon above
                   Text(
-                    "\u20B9${totalCost.toStringAsFixed(0)}",
+                    "\u20B9${totalCost.toString()}",
                     style: const TextStyle(
                       color: Colors.amber,
                       fontSize: 24,
