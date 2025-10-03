@@ -22,13 +22,20 @@ class _RegisterChallengePageState extends State<RegisterChallengePage> {
   final _placeController = TextEditingController();
   final _typeController = TextEditingController();
   final _kgController = TextEditingController();
+  final _riceController = TextEditingController();
+  final _masalaController = TextEditingController();
   double _totalCost = 800;
   bool _isLoading = false;
 
-  void _calculateTotalCost(String amount) {
+  void _calculateTotalCost(String amount,String riceAmount,String masalaAmount,) {
     setState(() {
-      final liters = double.tryParse(_kgController.text) ?? 1;
-      _totalCost = liters * double.parse(amount);
+      final kg = double.tryParse(_kgController.text) ?? 1;
+      final rice = double.tryParse(_riceController.text) ?? 0;
+      final masala = double.tryParse(_masalaController.text) ?? 0;
+      double biriyaniTotal = kg * double.parse(amount);
+      double riceTotal = rice * double.parse(riceAmount);
+      double masalaTotal = masala * double.parse(masalaAmount);
+      _totalCost = biriyaniTotal+riceTotal+masalaTotal;
     });
   }
   void setTypeToController(String type){
@@ -52,7 +59,9 @@ class _RegisterChallengePageState extends State<RegisterChallengePage> {
           id: id,
           name: _nameController.text.toUpperCase(),
           number: _numberController.text,
-          kg: double.parse(_kgController.text),
+          kg: double.tryParse(_kgController.text) ?? 0.0,
+          rice: double.tryParse(_riceController.text) ?? 0.0,
+          masala: double.tryParse(_masalaController.text) ?? 0.0,
           totalCost: _totalCost,
           addedDateTime: DateTime.now(), status: 'Paid',
           place: _placeController.text, type: _typeController.text,
@@ -69,6 +78,8 @@ class _RegisterChallengePageState extends State<RegisterChallengePage> {
         _nameController.clear();
         _numberController.clear();
         _kgController.clear();
+        _riceController.clear();
+        _masalaController.clear();
         _typeController.clear();
         _placeController.clear();
         setState(() {
@@ -188,7 +199,8 @@ class _RegisterChallengePageState extends State<RegisterChallengePage> {
                       //   FilteringTextInputFormatter.digitsOnly,
                       //   LengthLimitingTextInputFormatter(2),
                       // ],
-                      onChanged: (value) => _calculateTotalCost(challengeProvider.challengeAmount),
+                      onChanged: (value) => _calculateTotalCost(challengeProvider.challengeAmount,
+                          challengeProvider.challengeRiceAmount, challengeProvider.challengeMasalaAmount),
                       validator: (value) {
                         if (value!.isEmpty || double.parse(value) <= 0) {
                           return 'Please enter a valid number of kg';
@@ -197,6 +209,46 @@ class _RegisterChallengePageState extends State<RegisterChallengePage> {
                       },
                     ),
                     const SizedBox(height: 16),
+
+                    TextFormField(
+                      controller: _riceController,
+                      decoration: const InputDecoration(
+                        labelText: 'RICE',
+                        border: OutlineInputBorder(),
+                        filled: true,
+                        fillColor: Colors.white,
+                      ),
+                      keyboardType: TextInputType.number,
+                      // inputFormatters: [
+                      //   FilteringTextInputFormatter.digitsOnly,
+                      //   LengthLimitingTextInputFormatter(2),
+                      // ],
+                      onChanged: (value) => _calculateTotalCost(challengeProvider.challengeAmount,
+                          challengeProvider.challengeRiceAmount, challengeProvider.challengeMasalaAmount),
+
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _masalaController,
+                      decoration: const InputDecoration(
+                        labelText: 'MASALA',
+                        border: OutlineInputBorder(),
+                        filled: true,
+                        fillColor: Colors.white,
+                      ),
+                      keyboardType: TextInputType.number,
+                      // inputFormatters: [
+                      //   FilteringTextInputFormatter.digitsOnly,
+                      //   LengthLimitingTextInputFormatter(2),
+                      // ],
+                      onChanged: (value) => _calculateTotalCost(
+                          challengeProvider.challengeAmount,
+                        challengeProvider.challengeRiceAmount,
+                        challengeProvider.challengeMasalaAmount),
+
+                    ),
+                    const SizedBox(height: 16),
+
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [

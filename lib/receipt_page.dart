@@ -109,9 +109,11 @@ class ReceiptPage extends StatelessWidget {
 
                               buildFormField('പേര്‌', challenge.name,width),
                               buildFormField('ഫോൺ', challenge.number,width),
-                              buildFormField('കിലോ', '${challenge.kg} kg',width),
                               buildFormField('സ്ഥലം', challenge.place,width),
                               buildFormField('ബിരിയാണി', challenge.type,width),
+                              buildFormField('കിലോ', '${challenge.kg} kg',width),
+                              buildFormField('റൈസ്', '${challenge.rice}',width),
+                              buildFormField('മസാല', '${challenge.masala}',width),
                               // buildFormField('Total cost', '₹${challenge.totalCost}',width),
 
                               // Bottom row with Total cost and serial

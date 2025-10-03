@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'challenge_model.dart';
 import 'challenge_register_page.dart';
 import 'counter_selection_page.dart';
+import 'export_to_excel.dart';
 
 class ChallengersListPage extends StatelessWidget {
   final int counter;
@@ -37,7 +38,7 @@ class ChallengersListPage extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 content,
-                style: TextStyle(
+                style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 20,
                   color: Colors.black87,
@@ -59,7 +60,7 @@ class ChallengersListPage extends StatelessWidget {
               children: [
                 // Add PDF download button
                 IconButton(
-                  icon: const Icon(Icons.download, color: Colors.black),
+                  icon: const Icon(Icons.picture_as_pdf, color: Colors.black),
                   onPressed: () => downloadReceiptsPDF(
                       context,
                       challengeProvider.challengers,
@@ -95,7 +96,7 @@ class ChallengersListPage extends StatelessWidget {
                 children: [
                   Container(
                     width: width*0.46,
-                    height: 60,
+                    height: 100,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
@@ -108,8 +109,13 @@ class ChallengersListPage extends StatelessWidget {
                     ),
                     child: Consumer<MainProvider>(
                       builder: (context4,val,child) {
-                        double cost = val.getFilterTotalEachTypeCost('Chicken');
-                        String count = (cost/double.parse(val.challengeAmount)).toString();
+                        Map<String, double> totals = val.getTotalsByType('Chicken');
+                        // double cost = val.getFilterTotalEachTypeCost('Chicken');
+                        // String count = (cost/double.parse(val.challengeAmount)).toString();
+                        String count = totals['totalKg'].toString();
+                        String riceCount = totals['totalRice'].toString();
+                        String masalaCount = totals['totalMasala'].toString();
+                        double? cost = totals['totalCost'];
                         return Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -120,7 +126,7 @@ class ChallengersListPage extends StatelessWidget {
                                   'Chicken',
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 20,
+                                    fontSize: 16,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -128,20 +134,70 @@ class ChallengersListPage extends StatelessWidget {
                                   count,
                                   style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 18,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ],
                             ),
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
+                                const Text(
+                                  'Rice',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  riceCount,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Masala',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  masalaCount,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Total',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                                 Text(
                                   '\u20B9$cost',
                                   style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 18,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -154,7 +210,7 @@ class ChallengersListPage extends StatelessWidget {
                   ),
                   Container(
                     width: width*0.46,
-                    height: 60,
+                    height: 100,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
@@ -167,8 +223,13 @@ class ChallengersListPage extends StatelessWidget {
                     ),
                     child: Consumer<MainProvider>(
                       builder: (context4,val,child) {
-                        double cost = val.getFilterTotalEachTypeCost('Beef');
-                        String count = (cost/double.parse(val.challengeAmount)).toString();
+                        // double cost = val.getFilterTotalEachTypeCost('Beef');
+                        // String count = (cost/double.parse(val.challengeAmount)).toString();
+                        Map<String, double> totals = val.getTotalsByType('Beef');
+                        String count = totals['totalKg'].toString();
+                        String riceCount = totals['totalRice'].toString();
+                        String masalaCount = totals['totalMasala'].toString();
+                        double? cost = totals['totalCost'];
                         return Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -179,7 +240,7 @@ class ChallengersListPage extends StatelessWidget {
                                   'Beef',
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 20,
+                                    fontSize: 16,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -187,20 +248,70 @@ class ChallengersListPage extends StatelessWidget {
                                   count,
                                   style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 18,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ],
                             ),
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
+                                const Text(
+                                  'Rice',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  riceCount,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Masala',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  masalaCount,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Total',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                                 Text(
                                   '\u20B9$cost',
                                   style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 18,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -225,7 +336,7 @@ class ChallengersListPage extends StatelessWidget {
               ),
             ),
             Container(
-              padding: const EdgeInsets.only(top: 70),
+              padding: const EdgeInsets.only(top: 110),
               // color: Colors.green,
               child:  challengeProvider.challengers.isEmpty
                   ? const Center(
@@ -235,6 +346,7 @@ class ChallengersListPage extends StatelessWidget {
                 ),
               )
                   : ListView.builder(
+                padding: const EdgeInsets.only(bottom: 60),
                 itemCount: challengeProvider.challengers.length,
                 itemBuilder: (ctx, index) {
                   final challenge = challengeProvider.challengers[index];
@@ -259,71 +371,97 @@ class ChallengersListPage extends StatelessWidget {
                             borderRadius: BorderRadius.circular(15),
                             color: Colors.white
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        child: Column(
                           children: [
-                            Column(
-
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  challenge.name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 18,
-                                    color: Colors.black87,
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  challenge.place,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 18,
-                                    color: Colors.indigoAccent,
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  formattedDate,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Colors.grey[600],
-                                  ),
-                                ),
+                                Column(
 
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      challenge.name,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 18,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 5),
+                                    Text(
+                                      challenge.place,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 18,
+                                        color: Colors.indigoAccent,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 5),
+                                    Text(
+                                      formattedDate,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: Colors.grey[600],
+                                      ),
+                                    ),
+
+                                  ],
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      '${challenge.kg} Kg',
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        color: Colors.blueAccent,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 5),
+                                    Text(
+                                      '₹${challenge.totalCost}',
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        color: Colors.green,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 5),
+                                    Text(
+                                      '${challenge.type} Biriyani',
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        color: Colors.purple,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+
+                                  ],
+                                ),
                               ],
                             ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
+
                                 Text(
-                                  '${challenge.kg} Kg',
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.blueAccent,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  '₹${challenge.totalCost}',
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.green,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  '${challenge.type} Biriyani',
+                                  'Rice : ${challenge.rice}',
                                   style: const TextStyle(
                                     fontSize: 16,
                                     color: Colors.purple,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-
+                                Text(
+                                  'Masala : ${challenge.masala}',
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.purple,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ],
                             ),
                           ],
@@ -368,6 +506,18 @@ class ChallengersListPage extends StatelessWidget {
                 Navigator.of(context).push(MaterialPageRoute(
                   builder: (ctx) => RegisterChallengePage(counter: counter, content: content,),
                 ));
+              },
+            ),
+            const SizedBox(),
+            FloatingActionButton.extended(
+              backgroundColor: Colors.yellow[700],
+              icon: const Icon(Icons.add, color: Colors.black),
+              label: const Text(
+                'EXCEL',
+                style: TextStyle(color: Colors.black),
+              ),
+              onPressed: () {
+                exportChallengeToExcel(challengeProvider.challengers, context);
               },
             ),
           ],

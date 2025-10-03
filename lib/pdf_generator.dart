@@ -38,7 +38,7 @@ class PDFGenerator {
     final int totalRows = (challenges.length / receiptsPerRow).ceil();
 
     // Define rows per page (adjust as needed for A4)
-    const int rowsPerPage = 3; // This can be adjusted based on receipt size
+    const int rowsPerPage = 6; // This can be adjusted based on receipt size
 
     // Process challenges in groups for pages
     for (var page = 0; page < (totalRows / rowsPerPage).ceil(); page++) {
@@ -98,7 +98,8 @@ class PDFGenerator {
                         pw.SizedBox(height: 2.5),
                         buildPdfField( challenge.place,  defaultTtf),
                         pw.SizedBox(height: 3.1),
-                        buildPdfField( challenge.type,  defaultTtf),
+                        buildPdfTypeField( challenge.type,challenge.rice.toString(),
+                            challenge.masala.toString(), defaultTtf,  malayalamTtf),
                         pw.SizedBox(height: 3.8),
                         buildPdfField( '₹${challenge.totalCost}',  defaultTtf),
                       ],
@@ -136,7 +137,7 @@ class PDFGenerator {
                     // ),
                     // Positioned text at the bottom
                     pw.Positioned(
-                      bottom: 20, // Positions the container at the bottom
+                      bottom: 25, // Positions the container at the bottom
                       right: 15,  // Ensures full-width centering
                       child: pw.Text(
                         '${challenge.serial}', // Change the number as needed
@@ -224,6 +225,68 @@ class PDFGenerator {
         ],
       );
   }
+  // Helper method to build a field in the PDF
+  static pw.Widget buildPdfTypeField( String value1,String value2,String value3,
+      pw.Font defaultTtf,  pw.Font malayalamTtf) {
+    return  pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.SizedBox(width: 40),
+        pw.Expanded(
+          child: pw.Text(
+            value1,
+            style: pw.TextStyle(
+              fontSize: 5,
+              fontWeight: pw.FontWeight.bold,
+              font: defaultTtf,
+            ),
+          ),
+        ),
+        pw.SizedBox(width: 5),
+        if(value2!="0.0")
+        pw.Text(
+          "Rice : ",
+          style: pw.TextStyle(
+            fontSize: 5,
+            fontWeight: pw.FontWeight.bold,
+            font: defaultTtf,
+          ),
+        ),
+        if(value2!="0.0")
+        pw.Expanded(
+          child: pw.Text(
+            value2,
+            style: pw.TextStyle(
+              fontSize: 5,
+              fontWeight: pw.FontWeight.bold,
+              font: defaultTtf,
+            ),
+          ),
+        ),
+        pw.SizedBox(width: 5),
+        if(value3!="0.0")
+        pw.Text(
+          "മസാല : ",
+          style: pw.TextStyle(
+            fontSize: 5,
+            fontWeight: pw.FontWeight.bold,
+            font: malayalamTtf,
+          ),
+        ),
+        if(value3!="0.0")
+        pw.Expanded(
+          child: pw.Text(
+            value3,
+            style: pw.TextStyle(
+              fontSize: 5,
+              fontWeight: pw.FontWeight.bold,
+              font: defaultTtf,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 // Extension to add PDF download functionality to the ChallengersListPage
@@ -259,24 +322,24 @@ extension PDFDownloadExtension on ChallengersListPage {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("PDF Generated Successfully"),
-            content: Text("What would you like to do with the PDF?"),
+            title: const Text("PDF Generated Successfully"),
+            content: const Text("What would you like to do with the PDF?"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("Cancel"),
+                child: const Text("Cancel"),
               ),
               TextButton(
                 onPressed: () {
                   OpenFile.open(pdfFile.path);
                   Navigator.of(context).pop();
                 },
-                child: Text("Open"),
                 style: TextButton.styleFrom(
                   foregroundColor: Colors.blue,
                 ),
+                child: const Text("Open"),
               ),
               TextButton(
                 onPressed: () {
@@ -286,10 +349,10 @@ extension PDFDownloadExtension on ChallengersListPage {
                   );
                   Navigator.of(context).pop();
                 },
-                child: Text("Share"),
                 style: TextButton.styleFrom(
                   foregroundColor: Colors.green,
                 ),
+                child: const Text("Share"),
               ),
             ],
           );
@@ -307,14 +370,14 @@ extension PDFDownloadExtension on ChallengersListPage {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text("Error"),
+            title: const Text("Error"),
             content: Text("Failed to generate PDF: $e"),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text("OK"),
+                child: const Text("OK"),
               ),
             ],
           );

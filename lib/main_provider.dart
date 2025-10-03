@@ -26,6 +26,28 @@ class MainProvider extends ChangeNotifier {
         .fold(0.0, (sum, challenger) => sum + challenger.totalCost);
   }
 
+  Map<String, double> getTotalsByType(String type) {
+    double totalCost = 0.0;
+    double totalKg = 0.0;
+    double totalRice = 0.0;
+    double totalMasala = 0.0;
+
+    for (var challenger in _filterChallengers.where((c) => c.type == type)) {
+      totalCost += challenger.totalCost;
+      totalKg += challenger.kg;
+      totalRice += challenger.rice;
+      totalMasala += challenger.masala;
+    }
+
+    return {
+      'totalCost': totalCost,
+      'totalKg': totalKg,
+      'totalRice': totalRice,
+      'totalMasala': totalMasala,
+    };
+  }
+
+
   Future<void> fetchChallengers() async {
     final querySnapshot = await db.collection('fest_members')
         .where("status",isEqualTo: "Paid").get();
@@ -36,6 +58,8 @@ class MainProvider extends ChangeNotifier {
     notifyListeners();
   }
   String challengeAmount = "800";
+  String challengeRiceAmount = "350";
+  String challengeMasalaAmount = "450";
   int countersCount = 4;
   void fetchChallengeAmount() {
     db
@@ -46,6 +70,8 @@ class MainProvider extends ChangeNotifier {
       if (event.exists) {
         Map<dynamic, dynamic> map = event.data() as Map;
           challengeAmount = map['CHALLENGE_AMOUNT'] ?? '800';
+        challengeRiceAmount = map['RICE_AMOUNT'] ?? '350';
+        challengeMasalaAmount = map['MASALA_AMOUNT'] ?? '450';
         try{
           countersCount = int.parse(map['COUNTERS'].toString());
         }catch(e){
@@ -72,16 +98,85 @@ class MainProvider extends ChangeNotifier {
     return _challengers.fold(0.0, (sum, challenger) => sum + challenger.totalCost);
   }
 
-  double getEachTypeCostByCounter(int counter, String type) {
+  double getEachTypeCostByCounter2(int counter, String type) {
     return _challengers
         .where((challenger) => challenger.type == type && challenger.counter == counter)
         .fold(0.0, (sum, challenger) => sum + challenger.totalCost);
   }
-  double getTotalEachTypeCost(String type) {
-    return _challengers
-        .where((challenger) => challenger.type == type)
-        .fold(0.0, (sum, challenger) => sum + challenger.totalCost);
+
+
+  Map<String, double> getEachTypeCostByCounter(int counter) {
+    double totalChickenCost = 0.0;
+    double totalChickenKg = 0.0;
+    double totalChickenMasala = 0.0;
+    double totalBeefCost = 0.0;
+    double totalBeefKg = 0.0;
+    double totalBeefMasala = 0.0;
+    double totalRice = 0.0;
+
+    for (var challenger in _challengers.where((c) => c.type == 'Chicken' && c.counter == counter)) {
+      totalChickenCost += challenger.totalCost;
+      totalChickenKg += challenger.kg;
+      totalRice += challenger.rice;
+      totalChickenMasala += challenger.masala;
+    }
+    for (var challenger in _challengers.where((c) => c.type == 'Beef' && c.counter == counter)) {
+      totalBeefCost += challenger.totalCost;
+      totalBeefKg += challenger.kg;
+      totalRice += challenger.rice;
+      totalBeefMasala += challenger.masala;
+    }
+
+    return {
+      'totalChickenCost': totalChickenCost,
+      'totalChickenKg': totalChickenKg,
+      'totalChickenMasala': totalChickenMasala,
+      'totalBeefCost': totalBeefCost,
+      'totalBeefKg': totalBeefKg,
+      'totalBeefMasala': totalBeefMasala,
+      'totalRice': totalRice,
+    };
   }
+  Map<String, double> getTotalEachTypeCost() {
+    double totalChickenCost = 0.0;
+    double totalChickenKg = 0.0;
+    double totalChickenMasala = 0.0;
+    double totalBeefCost = 0.0;
+    double totalBeefKg = 0.0;
+    double totalBeefMasala = 0.0;
+    double totalRice = 0.0;
+
+    for (var challenger in _challengers.where((c) => c.type == 'Chicken' )) {
+      totalChickenCost += challenger.totalCost;
+      totalChickenKg += challenger.kg;
+      totalRice += challenger.rice;
+      totalChickenMasala += challenger.masala;
+    }
+    for (var challenger in _challengers.where((c) => c.type == 'Beef')) {
+      totalBeefCost += challenger.totalCost;
+      totalBeefKg += challenger.kg;
+      totalRice += challenger.rice;
+      totalBeefMasala += challenger.masala;
+    }
+
+    return {
+      'totalChickenCost': totalChickenCost,
+      'totalChickenKg': totalChickenKg,
+      'totalChickenMasala': totalChickenMasala,
+      'totalBeefCost': totalBeefCost,
+      'totalBeefKg': totalBeefKg,
+      'totalBeefMasala': totalBeefMasala,
+      'totalRice': totalRice,
+    };
+  }
+
+
+
+  // double getTotalEachTypeCost(String type) {
+  //   return _challengers
+  //       .where((challenger) => challenger.type == type)
+  //       .fold(0.0, (sum, challenger) => sum + challenger.totalCost);
+  // }
 
 
   Future<int> getSerialNumber() async {

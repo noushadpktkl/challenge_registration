@@ -33,7 +33,6 @@ class CounterSelectionPage extends StatelessWidget {
             IconButton(
               icon: const Icon(Icons.info_outline, color: Colors.white),
               onPressed: () {
-                // Show info dialog
                 showDialog(
                   context: context,
                   builder: (context) => AlertDialog(
@@ -51,125 +50,137 @@ class CounterSelectionPage extends StatelessWidget {
             ),
           ],
         ),
-        body: Consumer<MainProvider>(
-          builder: (context, val, child) {
-            return Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8.0),
-                    child: Text(
-                      "Select Counter",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+        body: SafeArea( // Wrap with SafeArea to prevent system UI overlap
+          child: Consumer<MainProvider>(
+            builder: (context, val, child) {
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView( // Add scrolling capability
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min, // Important for preventing overflow
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 8.0),
+                              child: Text(
+                                "Select Counter",
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            // Counter cards (5 counters in a 3x2 grid)
+                            SizedBox(
+                              height: constraints.maxHeight * 0.6, // Fixed height for counter grid
+                              child: Consumer<MainProvider>(
+                                builder: (context, provider, _) {
+                                  List<Widget> counterCards = List.generate(
+                                    provider.countersCount,
+                                        (index) {
+                                      final colors = [
+                                        Colors.blue.shade700,
+                                        Colors.green.shade700,
+                                        Colors.orange.shade700,
+                                        Colors.purple.shade700,
+                                        Colors.teal.shade700,
+                                        Colors.indigo.shade700,
+                                        Colors.pink.shade700,
+                                      ];
+
+                                      return _buildCounterCard(
+                                          context,
+                                          index + 1,
+                                          colors[index % colors.length],
+                                          provider
+                                      );
+                                    },
+                                  );
+
+                                  return GridView.count(
+                                    crossAxisCount: 2,
+                                    mainAxisSpacing: 12,
+                                    crossAxisSpacing: 12,
+                                    childAspectRatio: 1.3,
+                                    physics: const NeverScrollableScrollPhysics(), // Disable grid scrolling
+                                    children: counterCards,
+                                  );
+                                },
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            // Total card (full width)
+                            SizedBox(
+                              height: constraints.maxHeight * 0.3, // Fixed height for total card
+                              child: _buildTotalCard(context, val),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  // Counter cards (5 counters in a 3x2 grid)
-                  Expanded(
-                    flex: 5,
-                    child: Consumer<MainProvider>(
-                      builder: (context, provider, _) {
-                        // Generate counter cards dynamically based on countersCount
-                        List<Widget> counterCards = List.generate(
-                          provider.countersCount,
-                              (index) {
-                            // Assign colors in a repeatable pattern
-                            final colors = [
-                              Colors.blue.shade700,
-                              Colors.green.shade700,
-                              Colors.orange.shade700,
-                              Colors.purple.shade700,
-                              Colors.teal.shade700,
-                              Colors.indigo.shade700,
-                              Colors.pink.shade700,
-                            ];
-
-                            return _buildCounterCard(
-                                context,
-                                index + 1, // Counter numbers start from 1
-                                colors[index % colors.length], // Cycle through colors
-                                provider
-                            );
-                          },
-                        );
-
-                        return GridView.count(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
-                          childAspectRatio: 1.3,
-                          children: counterCards,
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  // Total card (full width)
-                  Expanded(
-                    flex: 2,
-                    child: _buildTotalCard(context, val),
-                  ),
-                ],
-              ),
-            );
-          },
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
     );
   }
 
   Widget _buildCounterCard(BuildContext context, int counterNumber, Color color, MainProvider mainPro) {
-    double chickenTotal = mainPro.getEachTypeCostByCounter(counterNumber, "Chicken");
-    String chickenCount = (chickenTotal / double.parse(mainPro.challengeAmount)).toString();
+    Map<String, double> totals = mainPro.getEachTypeCostByCounter(counterNumber);
+    double? chickenTotal = totals['totalChickenCost'];
+    double? chickenCount = totals['totalChickenKg'];
+    double? chickenMasalaCount = totals['totalChickenMasala'];
+    double chickenBiriyaniTotal = chickenCount! * double.parse(mainPro.challengeAmount);
+    double chickenMasalaTotal = chickenMasalaCount! * double.parse(mainPro.challengeMasalaAmount);
 
-    double beefTotal = mainPro.getEachTypeCostByCounter(counterNumber, "Beef");
-    String beefCount = (beefTotal / double.parse(mainPro.challengeAmount)).toString();
+    double? beefTotal = totals['totalBeefCost'];
+    double? beefCount = totals['totalBeefKg'];
+    double? beefMasalaCount = totals['totalBeefMasala'];
+    double beefBiriyaniTotal = beefCount! * double.parse(mainPro.challengeAmount);
+    double beefMasalaTotal = beefMasalaCount! * double.parse(mainPro.challengeMasalaAmount);
 
-    double totalCost = chickenTotal + beefTotal;
-    String totalCount = (totalCost / double.parse(mainPro.challengeAmount)).toString();
+    double? riceCount = totals['totalRice'];
+    double? riceAmount = riceCount! * double.parse(mainPro.challengeRiceAmount);
+
 
     return _buildCard(
-      context,
-      counterNumber,
-      "Counter $counterNumber",
-      color,
-      chickenCount,
-      chickenTotal,
-      beefCount,
-      beefTotal,
-      totalCount,
-      totalCost,
-      mainPro,
-      isTotal: false,
+      context, counterNumber, "Counter $counterNumber", color, chickenCount.toString(),
+      chickenMasalaCount.toString(), chickenMasalaTotal, chickenBiriyaniTotal, beefCount.toString(),
+      beefMasalaCount.toString(), beefMasalaTotal, beefBiriyaniTotal, riceCount.toString(),
+      riceAmount, chickenTotal!+beefTotal!, mainPro, isTotal: false,
     );
   }
 
-  Widget _buildTotalCard(BuildContext context, MainProvider mainPro) {
-    double chickenTotal = mainPro.getTotalEachTypeCost("Chicken");
-    String chickenCount = (chickenTotal / double.parse(mainPro.challengeAmount)).toString();
+  Widget _buildTotalCard(BuildContext context,MainProvider mainPro) {
+    Map<String, double> totals = mainPro.getTotalEachTypeCost();
+    double? chickenTotal = totals['totalChickenCost'];
+    double? chickenCount = totals['totalChickenKg'];
+    double? chickenMasalaCount = totals['totalChickenMasala'];
+    double chickenBiriyaniTotal = chickenCount! * double.parse(mainPro.challengeAmount);
+    double chickenMasalaTotal = chickenMasalaCount! * double.parse(mainPro.challengeMasalaAmount);
 
-    double beefTotal = mainPro.getTotalEachTypeCost("Beef");
-    String beefCount = (beefTotal / double.parse(mainPro.challengeAmount)).toString();
+    double? beefTotal = totals['totalBeefCost'];
+    double? beefCount = totals['totalBeefKg'];
+    double? beefMasalaCount = totals['totalBeefMasala'];
+    double beefBiriyaniTotal = beefCount! * double.parse(mainPro.challengeAmount);
+    double beefMasalaTotal = beefMasalaCount! * double.parse(mainPro.challengeMasalaAmount);
 
-    double totalCost = chickenTotal + beefTotal;
-    String totalCount = (totalCost / double.parse(mainPro.challengeAmount)).toString();
+    double? riceCount = totals['totalRice'];
+    double? riceAmount = riceCount! * double.parse(mainPro.challengeRiceAmount);
+
 
     return _buildCard(
-      context,
-      mainPro.countersCount + 1, // Dynamic total card identifier
-      "TOTAL SUMMARY",
-      Colors.red.shade800,
-      chickenCount,
-      chickenTotal,
-      beefCount,
-      beefTotal,
-      totalCount,
-      totalCost,
-      mainPro,
+      context, mainPro.countersCount + 1, "TOTAL SUMMARY", Colors.red.shade800,
+      chickenCount.toString(), chickenMasalaCount.toString(), chickenMasalaTotal,
+      chickenBiriyaniTotal, beefCount.toString(), beefMasalaCount.toString(), beefMasalaTotal,
+      beefBiriyaniTotal, riceCount.toString(), riceAmount, chickenTotal!+beefTotal!, mainPro,
       isTotal: true,
     );
   }
@@ -180,10 +191,15 @@ class CounterSelectionPage extends StatelessWidget {
       String title,
       Color color,
       String chickenCount,
+      String chickenMasalaCount,
+      double chickenMasalaTotal,
       double chickenTotal,
       String beefCount,
+      String beefMasalaCount,
+      double beefMasalaTotal,
       double beefTotal,
-      String totalCount,
+      String riceCount,
+      double riceCost,
       double totalCost,
       MainProvider mainPro, {
         bool isTotal = false,
@@ -221,45 +237,122 @@ class CounterSelectionPage extends StatelessWidget {
           ),
           child: Padding(
             padding: EdgeInsets.all(isTotal ? 16.0 : 10.0),
-            child: isTotal ? _buildTotalCardContent(title, chickenCount, chickenTotal, beefCount, beefTotal, totalCount, totalCost)
-                : _buildCounterCardContent(title, chickenCount, chickenTotal, beefCount, beefTotal, totalCount, totalCost),
+            child: isTotal ? _buildTotalCardContent(title, chickenCount, chickenMasalaCount, beefCount,
+                beefMasalaCount,riceCount, totalCost)
+                : _buildCounterCardContent(title, chickenCount,chickenMasalaCount,
+                chickenMasalaTotal, chickenTotal, beefCount,beefMasalaCount,beefMasalaTotal,
+                beefTotal, riceCount, riceCost, totalCost),
           ),
         ),
       ),
     );
   }
 
+
+
   Widget _buildCounterCardContent(
       String title,
       String chickenCount,
+      String chickenMasalaCount,
+      double chickenMasalaTotal,
       double chickenTotal,
       String beefCount,
+      String beefMasalaCount,
+      double beefMasalaTotal,
       double beefTotal,
-      String totalCount,
+      String riceCount,
+      double riceCost,
       double totalCost,
       ) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 6),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _buildCompactInfoRow(Icons.restaurant, "Chicken", chickenCount, chickenTotal),
+                    _buildCompactInfoRow(Icons.dining_outlined, "Masala", chickenMasalaCount, chickenMasalaTotal),
+                    _buildCompactInfoRow(Icons.lunch_dining, "Beef", beefCount, beefTotal),
+                    _buildCompactInfoRow(Icons.dining_outlined, "Masala", beefMasalaCount, beefMasalaTotal),
+                    _buildCompactInfoRow(Icons.rice_bowl_outlined, "Rice", riceCount, riceCost),
+                    const Divider(color: Colors.white30, thickness: 0.5, height: 2),
+                    _buildCompactTotalInfoRow(Icons.calculate, "Total", totalCost, isBold: true),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+// Modify the previous helper methods to reduce font sizes slightly
+  Widget _buildCompactInfoRow(IconData icon, String label, String count,
+      double amount, {bool isBold = false}) {
+    return Row(
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
+        Icon(icon, color: Colors.white, size: 12), // Reduced from 14
+        const SizedBox(width: 2),
+        Expanded(
+          child: Text(
+            "$label:",
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 11, // Reduced from 12
+              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            ),
           ),
         ),
-        const SizedBox(height: 6),
+        Text(
+          "$count (\u20B9${amount.toStringAsFixed(0)})",
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 11, // Reduced from 12/13
+            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCompactTotalInfoRow(IconData icon, String label,
+      double amount, {bool isBold = false}) {
+    return Row(
+      children: [
+        Icon(icon, color: Colors.white, size: 12), // Reduced from 14
+        const SizedBox(width: 2),
         Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _buildCompactInfoRow(Icons.restaurant, "Chicken", chickenCount, chickenTotal),
-              _buildCompactInfoRow(Icons.lunch_dining, "Beef", beefCount, beefTotal),
-              const Divider(color: Colors.white30, thickness: 0.5, height: 2),
-              _buildCompactInfoRow(Icons.calculate, "Total", totalCount, totalCost, isBold: true),
-            ],
+          child: Text(
+            "$label:",
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 11, // Reduced from 12
+              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            ),
+          ),
+        ),
+        Text(
+          "\u20B9${amount.toStringAsFixed(0)}",
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 11, // Reduced from 12/13
+            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
           ),
         ),
       ],
@@ -269,10 +362,10 @@ class CounterSelectionPage extends StatelessWidget {
   Widget _buildTotalCardContent(
       String title,
       String chickenCount,
-      double chickenTotal,
+      String chickenMasalaCount,
       String beefCount,
-      double beefTotal,
-      String totalCount,
+      String beefMasalaCount,
+      String riceCount,
       double totalCost,
       ) {
     return Row(
@@ -312,19 +405,6 @@ class CounterSelectionPage extends StatelessWidget {
                 children: [
                   const SizedBox(width: 28), // Alignment with icon above
                   Text(
-                    "$totalCount portions",
-                    style: const TextStyle(
-                      color: Colors.amber,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  const SizedBox(width: 28), // Alignment with icon above
-                  Text(
                     "\u20B9${totalCost.toString()}",
                     style: const TextStyle(
                       color: Colors.amber,
@@ -344,9 +424,11 @@ class CounterSelectionPage extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildDetailedTotalRow(Icons.restaurant, "Chicken", chickenCount, chickenTotal),
+              _buildDetailedTotalRow(Icons.restaurant, "Chicken", chickenCount, chickenMasalaCount),
               const SizedBox(height: 8),
-              _buildDetailedTotalRow(Icons.lunch_dining, "Beef", beefCount, beefTotal),
+              _buildDetailedTotalRow(Icons.lunch_dining, "Beef", beefCount, beefMasalaCount),
+              const SizedBox(height: 8),
+              _buildDetailedRiceTotalRow(Icons.rice_bowl_outlined, "Rice", riceCount),
             ],
           ),
         ),
@@ -354,34 +436,8 @@ class CounterSelectionPage extends StatelessWidget {
     );
   }
 
-  Widget _buildCompactInfoRow(IconData icon, String label, String count, double amount, {bool isBold = false}) {
-    return Row(
-      children: [
-        Icon(icon, color: Colors.white, size: 14),
-        const SizedBox(width: 2),
-        Expanded(
-          child: Text(
-            "$label:",
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-            ),
-          ),
-        ),
-        Text(
-          "$count (\u20B9${amount.toStringAsFixed(0)})",
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: isBold ? 13 : 12,
-            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-          ),
-        ),
-      ],
-    );
-  }
 
-  Widget _buildDetailedTotalRow(IconData icon, String label, String count, double amount) {
+  Widget _buildDetailedTotalRow(IconData icon, String label, String count, String masalaCount) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -404,7 +460,7 @@ class CounterSelectionPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "$count portions",
+                "Biriyani - $count",
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 14,
@@ -412,14 +468,46 @@ class CounterSelectionPage extends StatelessWidget {
                 ),
               ),
               Text(
-                "\u20B9${amount.toStringAsFixed(0)}",
+                "Masala - $masalaCount",
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 16,
+                  fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDetailedRiceTotalRow(IconData icon, String label, String count) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, color: Colors.white70, size: 14),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: 18.0),
+          child: Text(
+            count,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ],
